@@ -24,8 +24,8 @@ public class JwtRequest {
     @NotBlank(message = "idNumber is required")
     private String idNumber;
 
-    @NotBlank(message = "secretKey is required")
-    private String secretKey;
+    @NotBlank(message = "callerName is required")
+    private String callerName;
 
     /**
      * Optional: expiration in seconds (default 3600 = 1 hour)
@@ -48,7 +48,7 @@ public class JwtRequest {
 
     private boolean isKnownField(String key) {
         return switch (key) {
-            case "firstName", "lastName", "idNumber", "secretKey", "expirationSeconds" -> true;
+            case "firstName", "lastName", "idNumber", "callerName", "expirationSeconds" -> true;
             default -> false;
         };
     }

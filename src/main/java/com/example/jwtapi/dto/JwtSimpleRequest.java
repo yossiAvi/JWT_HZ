@@ -15,6 +15,6 @@ public class JwtSimpleRequest {
     @NotBlank(message = "idNumber is required")
     private String idNumber;
 
-    @NotBlank(message = "secretKey is required")
-    private String secretKey;
+    @NotBlank(message = "callerName is required")
+    private String callerName;
 }

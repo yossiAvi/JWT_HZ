@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- GCP Cloud Logging: structured JSON to stdout -->
+    <!-- Active when profile is NOT "local" (i.e., on GCP Cloud Run / GKE) -->
+    <springProfile name="!local">
+        <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <fieldNames>
+                    <!-- GCP reads "severity" to determine log level -->
+                    <level>severity</level>
+                    <!-- Use "timestamp" instead of "@timestamp" -->
+                    <timestamp>timestamp</timestamp>
+                    <!-- Remove unused fields -->
+                    <version>[ignore]</version>
+                    <levelValue>[ignore]</levelValue>
+                </fieldNames>
+                <!-- Tag all logs with the service name for easy filtering in GCP -->
+                <customFields>{"service":"jwt-api"}</customFields>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="STDOUT"/>
+        </root>
+    </springProfile>
+
+    <!-- Local development: human-readable console output -->
+    <springProfile name="local">
+        <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="STDOUT"/>
+        </root>
+    </springProfile>
+
+</configuration>

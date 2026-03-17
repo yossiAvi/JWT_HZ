@@ -60,6 +60,13 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- Structured JSON logging for GCP Cloud Logging -->
+        <dependency>
+            <groupId>net.logstash.logback</groupId>
+            <artifactId>logstash-logback-encoder</artifactId>
+            <version>7.4</version>
+        </dependency>
+
         <!-- Spring Boot Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

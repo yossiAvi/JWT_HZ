@@ -22,13 +22,14 @@ public class GlobalExceptionHandler {
         String message = ex.getBindingResult().getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.joining(", "));
-
+        log.warn("Validation error: {}", message);
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(400, "Validation Error", message));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
+        log.warn("Bad request: {}", ex.getMessage());
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(400, "Bad Request", ex.getMessage()));
     }

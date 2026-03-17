@@ -8,11 +8,13 @@ import com.example.jwtapi.dto.JwtSimpleRequest;
 import com.example.jwtapi.service.JwtService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/jwt")
 @RequiredArgsConstructor
@@ -30,6 +32,7 @@ public class JwtController {
      */
     @PostMapping("/generate")
     public ResponseEntity<JwtResponse> generateToken(@Valid @RequestBody JwtRequest request) {
+        log.info("Generate token request - callerName={}, expirationSeconds={}", request.getCallerName(), request.getExpirationSeconds());
         String token = jwtService.generateToken(request);
         return ResponseEntity.ok(new JwtResponse(token, request.getExpirationSeconds()));
     }
@@ -43,6 +46,7 @@ public class JwtController {
      */
     @PostMapping("/generate/simple")
     public ResponseEntity<JwtResponse> generateSimpleToken(@Valid @RequestBody JwtSimpleRequest request) {
+        log.info("Generate simple token request - callerName={}", request.getCallerName());
         String token = jwtService.generateSimpleToken(request);
         return ResponseEntity.ok(new JwtResponse(token, 3600));
     }
@@ -57,6 +61,7 @@ public class JwtController {
      */
     @PostMapping("/decode")
     public ResponseEntity<JwtDecodeResponse> decodeToken(@Valid @RequestBody JwtDecodeRequest request) {
+        log.info("Decode token request");
         Map<String, Object> claims = jwtService.decodeToken(request);
         return ResponseEntity.ok(new JwtDecodeResponse(claims, true));
     }

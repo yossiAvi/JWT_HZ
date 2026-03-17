@@ -8,6 +8,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -16,6 +17,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class JwtService {
@@ -40,12 +42,14 @@ public class JwtService {
         long nowMillis = System.currentTimeMillis();
         long expiryMillis = nowMillis + (request.getExpirationSeconds() * 1000L);
 
-        return Jwts.builder()
+        String token = Jwts.builder()
                 .claims(claims)
                 .issuedAt(new Date(nowMillis))
                 .expiration(new Date(expiryMillis))
                 .signWith(signingKey, Jwts.SIG.HS256)
                 .compact();
+        log.debug("Token generated - callerName={}, expirationSeconds={}", request.getCallerName(), request.getExpirationSeconds());
+        return token;
     }
 
     /**
@@ -81,7 +85,7 @@ public class JwtService {
      * @throws io.jsonwebtoken.JwtException if the token is invalid or the secret key is incorrect
      */
     public Map<String, Object> decodeToken(JwtDecodeRequest request) {
-        SecretKey signingKey = buildSigningKey(resolveSecretKey(request.getCallerName()));
+        SecretKey signingKey = buildSigningKey(request.getSecretKey());
 
         Claims claims = Jwts.parser()
                 .verifyWith(signingKey)
@@ -102,6 +106,7 @@ public class JwtService {
     private String resolveSecretKey(String callerName) {
         String secret = clientConfig.getClientSecrets().get(callerName);
         if (secret == null || secret.isBlank()) {
+            log.warn("Unknown callerName attempted: {}", callerName);
             throw new IllegalArgumentException("Unknown caller: " + callerName);
         }
         return secret;
